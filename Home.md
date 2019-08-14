@@ -33,6 +33,7 @@ Although the PRUs are extremely useful for offloading deterministic tasks, using
 
 ## How to develop firmware
 
+Although not required while using this project, before creating general purpose Linux PRU firmware, one must understand the basics of how the RemoteProc and RPMsg frameworks work. 
 
 ### RemoteProc
 The RemoteProc Linux driver is responsible for taking the PRU firmware from the Linux filesystem, parsing it for any resources that it must provide for the PRU (for example, interrupts or shared memory), loading the firmware into PRU instruction memory and data memory, and then start running the PRUs and stop them as required.
@@ -42,7 +43,22 @@ The resource table is necessary for the RemoteProc driver to work, even if it is
 ### RPMsg
 User applications can require communication between the PRUs and the Arm core. Linux provides a
 method for this communication called RemoteProc Messaging (RPMsg). RPMsg fits into the RemoteProc
-framework.
+framework. (CONTINUE ADD)
+
+### Now writing the firmware for PRU
+PRU firmware can be written using C code or assembly language. C code is more approachable to new users, but it
+may not get the absolute best performance achievable. This is because the number of PRU clock cycles that will be used is unpredictable while using C. While using assembly, we are sure that every instruction will take exactly 5ns i.e. 1 PRU cycle to execute (except memory access).<br>
+Inline assembly code can be used while running the C firmware. Otherwise, a whole different 
+R3.w2, which is a special register used by the compiler.
+The recommendation is to use C code in your firmware, and then see how well the provided C compiler optimizes the code by looking into the generated .asm file. 
+
+To check exactly how many clock cycles are being used for a particular task, the PRU can be run in the single_step mode by echoing into `/sys/kernel/debug/remoteproc/remoteproc1` and `/sys/kernel/debug/remoteproc/remoteproc2` 
+```
+debian@beaglebone:/sys/kernel/debug/remoteproc/remoteproc1$ echo 1 | sudo tee single_step
+``` 
+This functionality is also present in the [PRUSS-Bindings](https://github.com/pratimugale/PRUSS-Bindings/blob/33fb89474b3c4fd708413a0bb2bd835e599d6ed7/prussd/prussd.py#L45).
+
+**Note**: The entry `remoteproc0` in `/sys/kernel/debug/remoteproc/` relates to the Wakeup M3 (CM3) remoteproc driver that helps with low power tasks on the Cortex M3 co-processor in the AM33xx family of devices-it has no role in controlling the PRU-ICSS.
 
 ## Installation 
 
@@ -53,4 +69,4 @@ framework.
 ## Additional Details
 * Project Proposal: [https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale](https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale)
 * Weekly Progress Report: [https://groups.google.com/forum/#!topic/beagleboard-gsoc/711XmP7jFMc](https://groups.google.com/forum/#!topic/beagleboard-gsoc/711XmP7jFMc)
-* IRC Nickname: pratimugale(#beagle-gsoc)
+* IRC Nickname: pratimugale (#beagle-gsoc)
