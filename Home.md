@@ -27,12 +27,6 @@ detected in as little as 5 nanoseconds. This also means that the PRU can toggle 
 frequency of 5 nanoseconds.
 ![PRU_ICSS_2](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU_ICSS2.png)
 
-
-## About the project and how it simplifies things
-Although the PRUs are extremely useful for offloading deterministic tasks, using these processors has quite a learning curve.
-![cpp-bindings-uml](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/cpp-bindings-uml.jpg)
-An example of how the API can be used to accurately control stepper motors:
-![https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg)
 ## How to develop firmware
 
 Although not required while using this project, before creating general purpose Linux PRU firmware, one must understand the basics of how the RemoteProc and RPMsg frameworks work. 
@@ -62,7 +56,15 @@ This functionality is also present in the [PRUSS-Bindings](https://github.com/pr
 
 **Note**: The entry `remoteproc0` in `/sys/kernel/debug/remoteproc/` relates to the Wakeup M3 (CM3) remoteproc driver that helps with low power tasks on the Cortex M3 co-processor in the AM33xx family of devices-it has no role in controlling the PRU-ICSS.
 
-## Installation 
+
+## About the project and how it simplifies things
+Although the PRUs are extremely useful for offloading deterministic tasks, using these processors has quite a learning curve.
+![cpp-bindings-uml](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/cpp-bindings-uml.jpg)<br>
+An example of how the API can be used to accurately control stepper motors:<br>
+Code: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control)
+![https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg)
+
+## Installing and Using the API
 
 ## Work that can further be done
 
