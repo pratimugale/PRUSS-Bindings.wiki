@@ -30,7 +30,9 @@ frequency of 5 nanoseconds.
 
 ## About the project and how it simplifies things
 Although the PRUs are extremely useful for offloading deterministic tasks, using these processors has quite a learning curve.
-
+![cpp-bindings-uml](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/cpp-bindings-uml.jpg)
+An example of how the API can be used to accurately control stepper motors:
+![https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg)
 ## How to develop firmware
 
 Although not required while using this project, before creating general purpose Linux PRU firmware, one must understand the basics of how the RemoteProc and RPMsg frameworks work. 
