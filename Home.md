@@ -66,6 +66,18 @@ Code: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmwa
 
 ## Installing and Using the API
 
+There are two ways for installation:-
+1. Download the packaged .deb file from [here](https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb "pruapi_0.9-1_armhf.deb").<br>
+   Run `dpkg -i pruapi_0.9-1_armhf.deb`
+2. 1. Clone this repository: <br>
+      `git clone https://github.com/pratimugale/PRUSS-Bindings`
+   2. Run the install script<br>
+      `cd PRUSS-Bindings/`<br>
+      `bash install.sh`
+   3. The API is now ready to use, run any specific example from `PRUSS-Bindings/examples/firmware_examples/` by `cd`'ing into the directory and running `make`. The Makefile will compile the PRU-firmwares, load them on to the PRU(using /lib/firmware), compile the userspace program and execute it. 
+
+<!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
+
 ## Work that can further be done
 
 ## Conclusion and Acknowledgement
