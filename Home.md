@@ -27,7 +27,7 @@ detected in as little as 5 nanoseconds. This also means that the PRU can toggle 
 frequency of 5 nanoseconds.
 ![PRU_ICSS_2](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU_ICSS2.png)
 
-## How to develop firmware
+## How to develop firmware for the PRU
 
 Although not required while using this project, before creating general purpose Linux PRU firmware, one must understand the basics of how the RemoteProc and RPMsg frameworks work. 
 
@@ -78,7 +78,11 @@ There are two ways for installation:-
 
 <!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
 
-## Work that can further be done
+## Work Done
+* Implemented a `pruss_api` loadable kernel module that creates character device files of the form `pruss_api_pruN` specific for using with this project: [https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c](https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c)
+
+## Development and Future Plan
+To develop
 
 ## Conclusion and Acknowledgement
 
