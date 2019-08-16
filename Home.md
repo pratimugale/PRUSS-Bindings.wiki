@@ -1,5 +1,14 @@
 # PRU User Space API
 
+```cpp
+#include <iostream>
+using namespace std;
+
+int main(){
+    PRUSS& p = new PRUSS();
+}
+```
+
 This is a Google Summer of Code 2019 project under [BeagleBoard.org](https://summerofcode.withgoogle.com/organizations/6043674239041536/) aimed at providing:
 1. An API for different programming languages to load/unload firmware, start/stop the PRUs and communicate with them from the Linux User Space using the RemoteProc, RPMsg drivers.
 2. Sample PRU firmware and User Space software to demonstrate the use of the project.
@@ -15,21 +24,32 @@ Final Video: TBA<br>
 " target="_blank"><img src="http://img.youtube.com/vi/3Z2PxDIoCpE/0.jpg" 
 alt="Intro Video" width="240" height="180" border="0" /></a> -->
 
-## Introduction
-![PRU_ICSS_1](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU-ICSS_1)
-<br>
-Starting with the PRU, a Programmable Real-Time Unit (PRU) is a low-latency microcontroller subsystem present on BeagleBoard devices, which provides real-time processing capability lacking in Linux. PRUs are part of the PRU-ICSS, “Industrial Communications SubSystem”. They are free from running	on an operating system, so can be dedicated to a single function. <br>
+## Brief overview of PRU-ICSS
+<!--- ![PRU_ICSS_1](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU-ICSS_1)
+<br> -->
+Starting with the PRU, a Programmable Real-Time Unit (PRU) is a low-latency microcontroller subsystem present on BeagleBoard devices, which provides real-time processing capability lacking in Linux. PRUs are part of the PRU-ICSS, “Industrial Communications SubSystem”. They are free from running	on an operating system, and thus can be dedicated to a single function. <br>
 The PRU cores were created to be non-pipelined, single-cycle execution engines. This means that all instructions (except for memory reads and writes) complete in a single cycle. Since there is no pipeline, the PRU cores are completely deterministic: the PRU cores will not rearrange instructions during
 execution. <br>
 The PRU-ICSS can also read from or write to external pins in a single cycle using a PRU
 core register (R30). With a PRU core running at 200 MHz, this means that an external signal change can be
-detected in as little as 5 nanoseconds. This also means that the PRU can toggle external pins with a
-frequency of 5 nanoseconds.
-![PRU_ICSS_2](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU_ICSS2.png)
+detected in as little as 5 nanoseconds. This also means that the PRU can toggle external pins with as fast as 5 nanoseconds.
+
+![PRU-ICSS](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU_ICSS_block_diag.png)
+<!--- ![PRU_ICSS_2](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU_ICSS2.png)<br> -->
+PRU0 and PRU1 can talk to each other through their shared data memory space.  0x0000_0000 through 0x0000_1fff (8 KB) is the PRU Data RAM0 and 0x0000_2000 through 0x0000_3fff is the PRU Data RAM1 memory.<br>
+Data RAM0 is intended to be the primary data memory for PRU0, as is Data RAM1 for PRU1. However, both PRU cores can access Data RAM0 and Data RAM1 to pass information between PRUs. Each PRU core accesses their intended Data RAM at address 0x0000_0000 and the other Data RAM at address 0x0000_2000.<br>
+PRU0 and PRU1 also have a shared data memory (PRU SRAM) at 0x0001_0000 through 0x0001_2fff (12 KB).<br>
+PRU0 and PRU1 have 8 KB of instruction memory, where executable code should be located.<br>
+
+The PRU does not support asynchronous interrupts as they introduce jitter in execution time and
+generally reduce determinism. 
+
+The PRUSS INTC supports up to 64 system interrupts from different peripherals and PRUs to be mapped to 10 channels inside the INTC. Interrupts from these 10 channels are further mapped to 10 Host Interrupts.
+
 
 ## How to develop firmware for the PRU
 
-Although not required while using this project, before creating general purpose Linux PRU firmware, one must understand the basics of how the RemoteProc and RPMsg frameworks work. 
+Although not required while using this project, before creating general purpose PRU firmware, one must understand the basics of how the RemoteProc and RPMsg frameworks work. 
 
 ### RemoteProc
 The RemoteProc Linux driver is responsible for taking the PRU firmware from the Linux filesystem, parsing it for any resources that it must provide for the PRU (for example, interrupts or shared memory), loading the firmware into PRU instruction memory and data memory, and then start running the PRUs and stop them as required.
@@ -82,9 +102,14 @@ There are two ways for installation:-
 * Implemented a `pruss_api` loadable kernel module that creates character device files of the form `pruss_api_pruN` specific for using with this project: [https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c](https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c)
 
 ## Development and Future Plan
-To develop
+To develop, knowledge of prussd.py is needed.
 
 ## Conclusion and Acknowledgement
+The project was indeed challenging for me and gave me a great opportunity to learn about the BeagleBoard platform and it's intricacies. I also had a chance to better understand various parts of Linux kernel.
+
+I think that main goals that were behind this project were met, but there are still areas for improvement. I think that user API could have richer functionality, and better examples could be provided for the project.
+
+I will continue to support this project in the future, take care of any bugs and issues and will continue implementing additional features if required.
 
 ## Additional Details
 * Project Proposal: [https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale](https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale)
