@@ -41,11 +41,7 @@ Data RAM0 is intended to be the primary data memory for PRU0, as is Data RAM1 fo
 PRU0 and PRU1 also have a shared data memory (PRU SRAM) at 0x0001_0000 through 0x0001_2fff (12 KB).<br>
 PRU0 and PRU1 have 8 KB of instruction memory, where executable code should be located.<br>
 
-The PRU does not support asynchronous interrupts as they introduce jitter in execution time and
-generally reduce determinism. 
-
-The PRUSS INTC supports up to 64 system interrupts from different peripherals and PRUs to be mapped to 10 channels inside the INTC. Interrupts from these 10 channels are further mapped to 10 Host Interrupts.
-
+The PRU-ICSS also has an interrupt controller, it does not support asynchronous interrupts as they introduce jitter in execution time and reduce determinism. 
 
 ## How to develop firmware for the PRU
 
@@ -53,28 +49,24 @@ Although not required while using this project, before creating general purpose 
 
 ### RemoteProc
 The RemoteProc Linux driver is responsible for taking the PRU firmware from the Linux filesystem, parsing it for any resources that it must provide for the PRU (for example, interrupts or shared memory), loading the firmware into PRU instruction memory and data memory, and then start running the PRUs and stop them as required.
-
-The resource table is necessary for the RemoteProc driver to work, even if it is empty.
+A resource table is necessary for the RemoteProc driver to work, even if it is empty.<br>
 
 ### RPMsg
-User applications can require communication between the PRUs and the Arm core. Linux provides a
-method for this communication called RemoteProc Messaging (RPMsg). RPMsg fits into the RemoteProc
-framework. (CONTINUE ADD)
+User applications can require communication between the PRUs and the ARM core. Linux provides a
+method for this communication called RemoteProc Messaging (RPMsg). This communication between the PRU and the ARM core using RPMsg can be easily done using the PRUSS-Bindings.
 
-### Now writing the firmware for PRU
+### PRU firmware
 PRU firmware can be written using C code or assembly language. C code is more approachable to new users, but it
-may not get the absolute best performance achievable. This is because the number of PRU clock cycles that will be used is unpredictable while using C. While using assembly, we are sure that every instruction will take exactly 5ns i.e. 1 PRU cycle to execute (except memory access).<br>
-Inline assembly code can be used while running the C firmware. Otherwise, a whole different 
-R3.w2, which is a special register used by the compiler.
-The recommendation is to use C code in your firmware, and then see how well the provided C compiler optimizes the code by looking into the generated .asm file. 
+may not get the best performance. This is because the number of PRU clock cycles that will be used is unpredictable while using C. While using assembly, we are sure that every instruction will take exactly 5ns i.e. 1 PRU cycle to execute (except memory access).<br>
+Inline assembly code can be used while running the C firmware. Otherwise, a whole different .asm file can be called by the C-code. Control can be passed back from .asm to the C-firmware by using R3.w2, which is a special register used by the compiler.
 
 To check exactly how many clock cycles are being used for a particular task, the PRU can be run in the single_step mode by echoing into `/sys/kernel/debug/remoteproc/remoteproc1` and `/sys/kernel/debug/remoteproc/remoteproc2` 
 ```
 debian@beaglebone:/sys/kernel/debug/remoteproc/remoteproc1$ echo 1 | sudo tee single_step
 ``` 
 This functionality is also present in the [PRUSS-Bindings](https://github.com/pratimugale/PRUSS-Bindings/blob/33fb89474b3c4fd708413a0bb2bd835e599d6ed7/prussd/prussd.py#L45).
-
-**Note**: The entry `remoteproc0` in `/sys/kernel/debug/remoteproc/` relates to the Wakeup M3 (CM3) remoteproc driver that helps with low power tasks on the Cortex M3 co-processor in the AM33xx family of devices-it has no role in controlling the PRU-ICSS.
+<!---
+**Note**: The entry `remoteproc0` in `/sys/kernel/debug/remoteproc/` relates to the Wakeup M3 (CM3) remoteproc driver that helps with low power tasks on the Cortex M3 co-processor in the AM33xx family of devices-it has no role in controlling the PRU-ICSS. -->
 
 
 ## About the project and how it simplifies things
@@ -96,22 +88,50 @@ There are two ways for installation:-
       `bash install.sh`
    3. The API is now ready to use, run any specific example from `PRUSS-Bindings/examples/firmware_examples/` by `cd`'ing into the directory and running `make`. The Makefile will compile the PRU-firmwares, load them on to the PRU(using /lib/firmware), compile the userspace program and execute it. 
 
+### How to use the API?
+After installation, 
+
 <!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
 
-## Work Done
+## Work Summary
+* Bindings added for C as well.
+* Added mem_read(), mem_write() functions in prussd.py and made them available in cpp-bindings. These functions directly write to the PRU S/DRAM using `/dev/mem`
+* Wrote sendMsg_raw() and sendMsg_string() functions to send data to the PRU through RPMsg device file in binary form as well as string format. Sending data in raw form makes it easier for the data to be reconstructed on the PRU side. Also numerical data transfers faster and more compactly in a raw binary format than as text characters.
+* Created various firmware examples to demonstrate the use of the API, for anyone to catch up with the project easily:
+  * ***example1***: A simple GPIO toggling/blinky example.
+  * ***example2***: RPMsg Communication - simplest RPMsg firmware for testing.
+  * ***example3***: A PWM generator maximum frequency of almost 1MHz.
+  * ***example4***: Generating a single channel analog waveform on P9_31 GPIO using PWM at its root.
+  * ***example5***: 4-channel PWM written in assembly based on the example given in PRU Cookbook - Further work needs to be done on this as it is not very accurate right now.
+  * ***example6***: To read/write to PRU SRAM/DRAM using /dev/mem; and to demonstrate the showRegs() function which displays allthe current values of the PRU Control Registers and PRU General Purpose Registers(only if the PRU is not running) for debugging purposes.
+  * ***example7***: A library to accurately control stepper motors which are driven by the PRU.
+  * ***example8***: To demonstrate how to link together multiple .asm files and call them from the C-program. Control is passed back to the C-program by using **R3.w2**
+  * ***example9***: Expanding example4 to 2, 4, and 8-channels. As the number of channels increase, the maximum frequency of the waveform is decreased.
 * Implemented a `pruss_api` loadable kernel module that creates character device files of the form `pruss_api_pruN` specific for using with this project: [https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c](https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c)
+* Created a .deb package for easy installation of the software using dpkg. The download link is [here](https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb "pruapi_0.9-1_armhf.deb").
+* Resolved and removed small bugs previously present in the project. 
+  For example: 
+  1. pruss.cpp had buffer length of 1kB when the function showRegs() required more data to be transferred through /tmp/prussd.sock
+  2. state wasn't required.
+  3. added single_step function.
+  4. load() not working.
 
 ## Development and Future Plan
 To develop, knowledge of prussd.py is needed.
 
 ## Conclusion and Acknowledgement
+<!---
 The project was indeed challenging for me and gave me a great opportunity to learn about the BeagleBoard platform and it's intricacies. I also had a chance to better understand various parts of Linux kernel.
 
 I think that main goals that were behind this project were met, but there are still areas for improvement. I think that user API could have richer functionality, and better examples could be provided for the project.
 
-I will continue to support this project in the future, take care of any bugs and issues and will continue implementing additional features if required.
+I will continue to support this project in the future, take care of any bugs and issues and will continue implementing additional features if required.-->
 
 ## Additional Details
 * Project Proposal: [https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale](https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale)
 * Weekly Progress Report: [https://groups.google.com/forum/#!topic/beagleboard-gsoc/711XmP7jFMc](https://groups.google.com/forum/#!topic/beagleboard-gsoc/711XmP7jFMc)
 * IRC Nickname: pratimugale (#beagle-gsoc)
+* [4-channel PWM test video](https://www.youtube.com/watch?v=GTZwvY6jkaI)
+* [Stepper Motor Control Demonstration Video](https://www.youtube.com/watch?v=W-Kr37lqM98)
+* [4-channel waveform gen Test Video](https://www.youtube.com/watch?v=Wq-vfzCuXYs)
+* [8-channel waveform generation Test Video](): To be uploaded
