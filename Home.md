@@ -1,10 +1,10 @@
 # PRU User Space API
-
 This is a Google Summer of Code 2019 project under [BeagleBoard.org](https://summerofcode.withgoogle.com/organizations/6043674239041536/) aimed at providing:
 1. An API for different programming languages to load/unload firmware, start/stop the PRUs and communicate with them from the Linux User Space using the RemoteProc, RPMsg drivers.
 2. Sample PRU firmware and User Space software to demonstrate the use of the project.
 
 ## Project Details
+[![Build Status](https://travis-ci.org/pratimugale/PRUSS-Bindings.svg?branch=master)](https://travis-ci.org/pratimugale/PRUSS-Bindings)<br>
 Code: [https://www.github.com/pratimugale/PRUSS-Bindings](https://www.github.com/pratimugale/PRUSS-Bindings)<br>
 Mentors: Kumar Abhishek, Zubeen Tolani(ZeekHuge), Patryk Mężydło.<br>
 GSoC Project Page: [https://summerofcode.withgoogle.com/projects/#5163407328673792](https://summerofcode.withgoogle.com/projects/#5163407328673792)<br>
@@ -88,8 +88,8 @@ The process for working with the PRUs goes like this:-
    * To view the PRU Control and General Purpose Registers for debugging:<br>
      `sudo cat regs`
 
-Hence, a lot of time is lost in doing these tasks, especially when working with multiple firmware.<br>
-Sometimes, there is a need for the user space program to send commands to PRU over RPMsg, and the next command could depend on the message sent back by the PRU. This project provides an interface to do these tasks too.<br>
+It can be a hassle to do these tasks, especially when working with multiple firmware.<br>
+Sometimes, there is a need for the user space program to send commands to PRU over RPMsg, and the next command could depend on the message sent back by the PRU.<br>
 While debugging, often it is required to run multiple steps rather than only a single_step. Manually, this would mean a lot of `echo`ing into the `single_step` file.<br>
 This is why there is a need of a better interface to perform all these tasks.
 
@@ -98,7 +98,7 @@ The `cpp-bindings` interacts with the daemon service and provides an interface t
 
 ### Need of a daemon service  
 The users have to deal with root permissions all the time if they want to perform operations on the sysfs files. Using a daemon service ([prussd.py](https://github.com/pratimugale/PRUSS-Bindings/tree/master/prussd)) helps get around this issue and facilitates the read/write through simple functions.<br>
-The functions provided by `prussd.py` service are exposed to the user through [cpp-bindings](https://github.com/pratimugale/PRUSS-Bindings/tree/master/cpp-bindings) by using socket communication over `/tmp/prussd.sock`.<br>
+The `prussd.py` and `cpp-bindings` interact with each other by using socket communication over `/tmp/prussd.sock`.<br>
 High level scripting languages like python can use the daemon service by calling the cpp-bindings' functions using SWIG. The SWIG interface files are provided here: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/swig](https://github.com/pratimugale/PRUSS-Bindings/tree/master/swig)
 
 The following UML diagram describes `pruss.cpp` in `cpp-bindings`, which is finally what the user uses.
@@ -118,13 +118,12 @@ There are two ways for installation:-
    2. Run the install script<br>
       `cd PRUSS-Bindings/`<br>
       `bash install.sh`
-   3. The API is now ready to use, run any specific example from `PRUSS-Bindings/examples/firmware_examples/` by `cd`'ing into the directory and running `make`. The Makefile will compile the PRU-firmwares, load them on to the PRU(using /lib/firmware), compile the userspace program and run it. 
-To use python, SWIG needs to be installed:
+   3. The API is now ready to use, run any specific example from `PRUSS-Bindings/examples/firmware_examples/` by `cd`'ing into the directory and running `make`. The Makefile will compile the PRU-firmware, load them on to the PRU(using /lib/firmware), compile the userspace program and run it. 
 
 Make sure that RPMsg is working, here's a [guide](https://github.com/pratimugale/PRUSS-Bindings/blob/master/Documentation/RPMsg.md) for it.
 
 ### How to use the API?
-After installation, this is how a simple userspace program that loads firmware and starts the PRU will look like:
+After installation, this is how a simple userspace program looks like:
 ```cpp 
 #include <iostream>
 #include "pruss.h"
@@ -136,12 +135,14 @@ int main()
 	PRU p1 = p.pru1;
 	if(!p1.load("/home/debian/gsoc/PRUSS-Bindings/examples/firmware_examples/example2-rpmsg-pru1/PRU1/am335x-pru1-fw"))
 		cout << "Firmware loaded\n";
+        else
+                return -1;
 	p1.enable();
 	string s;
-	cout << "Enter a message: ";
+	cout << "Enter a message   : ";
 	getline(cin, s);
 	p1.sendMsg_string(s);
-	cout << "Loopback       : "<< p1.getMsg();
+	cout << "Message from PRU  : "<< p1.getMsg();
 	p1.disable();
 	p.shutDown();
 	return 0;
@@ -153,6 +154,15 @@ Run this program by:
 g++ userspace.cpp /path/to/cpp-bindings/pruss.cpp -o userspace.o
 ./userspace.o
 ```
+The above program performs the following tasks in sequence:
+* Probes the `pru_rproc` driver for exposing the sysfs files provided by remoteproc.
+* Sets the channel number for the PRU object for RPMsg communication.
+* Loads the appropriate firmware into `/lib/firmware`.
+* Enables(starts) the correct PRU (PRU1 in this case).
+* At this point, the `pruss_api` driver is probed because the firmware uses RPMsg communication and has `pruss-api` as CHAN_NAME. This is what probes this particular driver. 
+* Takes a message input from the user and passes it to `/dev/pruss_api_pru1`. This file is created by the `pruss_api driver`.
+* Reads the same device file again to check if there was any message sent back by the PRU.
+* Disables(stops) the PRU1 and shuts down PRUSS (Unprobes `pru_rproc`) 
 
 <!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
 
