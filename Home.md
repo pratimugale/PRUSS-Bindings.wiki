@@ -1,24 +1,25 @@
 # PRU User Space API
 
-```cpp
-#include <iostream>
-using namespace std;
-
-int main(){
-    PRUSS& p = new PRUSS();
-}
-```
-
 This is a Google Summer of Code 2019 project under [BeagleBoard.org](https://summerofcode.withgoogle.com/organizations/6043674239041536/) aimed at providing:
 1. An API for different programming languages to load/unload firmware, start/stop the PRUs and communicate with them from the Linux User Space using the RemoteProc, RPMsg drivers.
 2. Sample PRU firmware and User Space software to demonstrate the use of the project.
 
-## Project Details: 
+## Project Details
 Code: [https://www.github.com/pratimugale/PRUSS-Bindings](https://www.github.com/pratimugale/PRUSS-Bindings)<br>
 Mentors: Kumar Abhishek, Zubeen Tolani(ZeekHuge), Patryk Mężydło.<br>
 GSoC Project Page: [https://summerofcode.withgoogle.com/projects/#5163407328673792](https://summerofcode.withgoogle.com/projects/#5163407328673792)<br>
 Introduction Video explaining about the project: [https://www.youtube.com/watch?v=3Z2PxDIoCpE](https://www.youtube.com/watch?v=3Z2PxDIoCpE)<br>
 Final Video: TBA<br>
+
+## Table of Contents
+* [Brief overview of PRU-ICSS](https://github.com/pratimugale/PRUSS-Bindings/wiki#brief-overview-of-pru-icss)
+* [Developing firmware for the PRU](https://github.com/pratimugale/PRUSS-Bindings/wiki#how-to-develop-firmware-for-the-pru)
+* [About the project and how it simplifies things](https://github.com/pratimugale/PRUSS-Bindings/wiki#about-the-project-and-how-it-simplifies-things)
+* [Installation and Using the API](https://github.com/pratimugale/PRUSS-Bindings/wiki#installing-and-using-the-api)
+* [Work Summary](https://github.com/pratimugale/PRUSS-Bindings/wiki#work-summary)
+* [Development and Future Plan](https://github.com/pratimugale/PRUSS-Bindings/wiki#development-and-future-plan)
+* [Conclusion and Acknowledgement](https://github.com/pratimugale/PRUSS-Bindings/wiki#conclusion-and-acknowledgement)
+* [Additional Details](https://github.com/pratimugale/PRUSS-Bindings/wiki#additional-details)
 
 <!--- <a href="https://www.youtube.com/watch?v=3Z2PxDIoCpE
 " target="_blank"><img src="http://img.youtube.com/vi/3Z2PxDIoCpE/0.jpg" 
@@ -36,12 +37,12 @@ detected in as little as 5 nanoseconds. This also means that the PRU can toggle 
 
 ![PRU-ICSS](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU_ICSS_block_diag.png)
 <!--- ![PRU_ICSS_2](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/PRU_ICSS2.png)<br> -->
-PRU0 and PRU1 can talk to each other through their shared data memory space.  0x0000_0000 through 0x0000_1fff (8 KB) is the PRU Data RAM0 and 0x0000_2000 through 0x0000_3fff is the PRU Data RAM1 memory.<br>
-Data RAM0 is intended to be the primary data memory for PRU0, as is Data RAM1 for PRU1. However, both PRU cores can access Data RAM0 and Data RAM1 to pass information between PRUs. Each PRU core accesses their intended Data RAM at address 0x0000_0000 and the other Data RAM at address 0x0000_2000.<br>
-PRU0 and PRU1 also have a shared data memory (PRU SRAM) at 0x0001_0000 through 0x0001_2fff (12 KB).<br>
+PRU0 and PRU1 can talk to each other through their shared data memory space.  `0x0000_0000` through `0x0000_1fff` (8 KB) is the PRU Data RAM0 and `0x0000_2000` through `0x0000_3fff` is the PRU Data RAM1 memory.<br>
+Data RAM0 is intended to be the primary data memory for PRU0, as is Data RAM1 for PRU1. However, both PRU cores can access Data RAM0 and Data RAM1 to pass information between PRUs. Each PRU core accesses their intended Data RAM at address `0x0000_0000` and the other Data RAM at address `0x0000_2000`.<br>
+PRU0 and PRU1 also have a shared data memory (PRU SRAM) at `0x0001_0000` through `0x0001_2fff` (12 KB).<br>
 PRU0 and PRU1 have 8 KB of instruction memory, where executable code should be located.<br>
 
-The PRU-ICSS also has an interrupt controller, it does not support asynchronous interrupts as they introduce jitter in execution time and reduce determinism. 
+The PRU-ICSS also has an interrupt controller, it does not support asynchronous interrupts as they introduce jitter in execution time and reduce determinism. Instead it supports an efficient polling system.
 
 ## How to develop firmware for the PRU
 
@@ -58,19 +59,44 @@ method for this communication called RemoteProc Messaging (RPMsg). This communic
 ### PRU firmware
 PRU firmware can be written using C code or assembly language. C code is more approachable to new users, but it
 may not get the best performance. This is because the number of PRU clock cycles that will be used is unpredictable while using C. While using assembly, we are sure that every instruction will take exactly 5ns i.e. 1 PRU cycle to execute (except memory access).<br>
-Inline assembly code can be used while running the C firmware. Otherwise, a whole different .asm file can be called by the C-code. Control can be passed back from .asm to the C-firmware by using R3.w2, which is a special register used by the compiler.
+Inline assembly code can be used while running the C firmware. Otherwise, a whole different .asm file can be called by the C-code. Control can be passed back from .asm to the C-firmware by using R3.w2, which is a special register used by the `clpru` compiler.
 
-To check exactly how many clock cycles are being used for a particular task, the PRU can be run in the single_step mode by echoing into `/sys/kernel/debug/remoteproc/remoteproc1` and `/sys/kernel/debug/remoteproc/remoteproc2` 
-```
-debian@beaglebone:/sys/kernel/debug/remoteproc/remoteproc1$ echo 1 | sudo tee single_step
-``` 
-This functionality is also present in the [PRUSS-Bindings](https://github.com/pratimugale/PRUSS-Bindings/blob/33fb89474b3c4fd708413a0bb2bd835e599d6ed7/prussd/prussd.py#L45).
 <!---
 **Note**: The entry `remoteproc0` in `/sys/kernel/debug/remoteproc/` relates to the Wakeup M3 (CM3) remoteproc driver that helps with low power tasks on the Cortex M3 co-processor in the AM33xx family of devices-it has no role in controlling the PRU-ICSS. -->
 
 
 ## About the project and how it simplifies things
-Although the PRUs are extremely useful for offloading deterministic tasks, using these processors has quite a learning curve.
+Although the PRUs are extremely useful for offloading deterministic tasks, using these processors has quite a learning curve and is a long process.
+
+The process for working with the PRUs goes like this:-
+1. Write the PRU firmware, compile it using `clpru` and `lnkpru`.
+2. Copy the output elf object file to `/lib/firmware/`
+3. Start the PRU:
+   * `sudo modprobe pru_rproc` (only if the module is not already loaded, in current versions, this module is automatically loaded after rebooting)
+   * `cd /sys/class/remoteproc/remoteproc{N}/`
+     * Write the name of the elf object file in `/lib/firmware` to `./firmware`
+     * Start the PRU execution of the firmware by `echo start | sudo tee state`
+     * Stop the PRU execution by `echo stop | sudo tee state`
+4. If RPMsg is being used, sending/receiving messages to/from PRU takes place like this:
+   * `cd /dev/`
+   * `echo {message} | sudo tee rpmsg_pru{N}`.<br>
+   It becomes inconvenient if the data to be sent and received from the PRU in raw/binary form. 
+   Also if the program depends on these messages, we further have to deal with root permissions. 
+5. To run the PRU in single step mode, 
+   * There is again a need to change the working directory to `/sys/kernel/debug/remoteproc/remoteproc{N}`  
+   * `echo 1 | sudo tee single_step`
+   * To view the PRU Control and General Purpose Registers for debugging:<br>
+     `sudo cat regs`
+
+Hence, a lot of time is lost in doing these tasks, especially when working with multiple firmwares.<br>
+While debugging, often it is required to run multiple steps rather than only a single_step. This can be done easily by using the API and a simple for loop. 
+
+### Need of a daemon service  
+The users have to deal with root permissions all the time if they want to perform operations on the sysfs files. Using a daemon service ([prussd.py](https://github.com/pratimugale/PRUSS-Bindings/tree/master/prussd)) helps get around this issue and facilitates the read/write through simple functions.<br>
+The functions provided by `prussd.py` service are exposed to the user through [cpp-bindings](https://github.com/pratimugale/PRUSS-Bindings/tree/master/cpp-bindings) by using socket communication over `/tmp/prussd.sock`.<br>
+High level scripting languages like python can use the daemon service by calling the cpp-bindings' functions using SWIG. The SWIG interface files are provided here: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/swig](https://github.com/pratimugale/PRUSS-Bindings/tree/master/swig)
+
+The following UML diagram describes `pruss.cpp` in `cpp-bindings`, which is finally what the user uses.
 ![cpp-bindings-uml](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/cpp-bindings-uml.jpg)<br>
 An example of how the API can be used to accurately control stepper motors:<br>
 Code: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control)
@@ -86,16 +112,49 @@ There are two ways for installation:-
    2. Run the install script<br>
       `cd PRUSS-Bindings/`<br>
       `bash install.sh`
-   3. The API is now ready to use, run any specific example from `PRUSS-Bindings/examples/firmware_examples/` by `cd`'ing into the directory and running `make`. The Makefile will compile the PRU-firmwares, load them on to the PRU(using /lib/firmware), compile the userspace program and execute it. 
+   3. The API is now ready to use, run any specific example from `PRUSS-Bindings/examples/firmware_examples/` by `cd`'ing into the directory and running `make`. The Makefile will compile the PRU-firmwares, load them on to the PRU(using /lib/firmware), compile the userspace program and run it. 
+To use python, SWIG needs to be installed:
+
+Make sure that RPMsg is working, here's a [guide](https://github.com/pratimugale/PRUSS-Bindings/blob/master/Documentation/RPMsg.md) for it.
 
 ### How to use the API?
-After installation, 
+After installation, this is how a simple userspace program that loads firmware and starts the PRU will look like:
+```cpp 
+#include <iostream>
+#include "pruss.h"
+
+using namespace std;
+int main()
+{
+	PRUSS& p = PRUSS::get();
+	PRU p1 = p.pru1;
+	if(!p1.load("/home/debian/gsoc/PRUSS-Bindings/examples/firmware_examples/example2-rpmsg-pru1/PRU1/am335x-pru1-fw"))
+		cout << "Firmware loaded\n";
+	p1.enable();
+	string s;
+	cout << "Enter a message: ";
+	getline(cin, s);
+	p1.sendMsg_string(s);
+	cout << "Loopback       : "<< p1.getMsg();
+	p1.disable();
+	p.shutDown();
+	return 0;
+
+}
+```
+Running this program by:
+```
+g++ userspace.cpp /path/to/cpp-bindings/pruss.cpp -o userspace.o
+./userspace.o
+```
+
+Explain line by line what happens during execution.
 
 <!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
 
 ## Work Summary
-* Bindings added for C as well.
 * Added mem_read(), mem_write() functions in prussd.py and made them available in cpp-bindings. These functions directly write to the PRU S/DRAM using `/dev/mem`
+* Wrote language bindings for C. 
 * Wrote sendMsg_raw() and sendMsg_string() functions to send data to the PRU through RPMsg device file in binary form as well as string format. Sending data in raw form makes it easier for the data to be reconstructed on the PRU side. Also numerical data transfers faster and more compactly in a raw binary format than as text characters.
 * Created various firmware examples to demonstrate the use of the API, for anyone to catch up with the project easily:
   * ***example1***: A simple GPIO toggling/blinky example.
@@ -103,8 +162,8 @@ After installation,
   * ***example3***: A PWM generator maximum frequency of almost 1MHz.
   * ***example4***: Generating a single channel analog waveform on P9_31 GPIO using PWM at its root.
   * ***example5***: 4-channel PWM written in assembly based on the example given in PRU Cookbook - Further work needs to be done on this as it is not very accurate right now.
-  * ***example6***: To read/write to PRU SRAM/DRAM using /dev/mem; and to demonstrate the showRegs() function which displays allthe current values of the PRU Control Registers and PRU General Purpose Registers(only if the PRU is not running) for debugging purposes.
-  * ***example7***: A library to accurately control stepper motors which are driven by the PRU.
+  * ***example6***: To read/write to PRU SRAM/DRAM using /dev/mem; and to demonstrate the showRegs() function which displays all the current values of the PRU Control Registers and PRU General Purpose Registers(only if the PRU is not running) for debugging purposes. 
+  * ***example7***: A library to accurately control stepper motors which are driven by the PRU using PRU0 to PRU1 interrupts and RPMsg.
   * ***example8***: To demonstrate how to link together multiple .asm files and call them from the C-program. Control is passed back to the C-program by using **R3.w2**
   * ***example9***: Expanding example4 to 2, 4, and 8-channels. As the number of channels increase, the maximum frequency of the waveform is decreased.
 * Implemented a `pruss_api` loadable kernel module that creates character device files of the form `pruss_api_pruN` specific for using with this project: [https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c](https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c)
