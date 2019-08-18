@@ -54,7 +54,7 @@ A resource table is necessary for the RemoteProc driver to work, even if it is e
 
 ### RPMsg
 User applications can require communication between the PRUs and the ARM core. Linux provides a
-method for this communication called RemoteProc Messaging (RPMsg). This communication between the PRU and the ARM core using RPMsg can be easily done using the PRUSS-Bindings.
+method for this communication called RemoteProc Messaging (RPMsg). This communication between the PRU and the ARM core using RPMsg can be easily done using the PRUSS-Bindings for which there is a [pruss_api](https://github.com/pratimugale/PRUSS-Bindings/tree/master/drivers) driver.
 
 ### PRU firmware
 PRU firmware can be written using C code or assembly language. C code is more approachable to new users, but it
@@ -88,8 +88,13 @@ The process for working with the PRUs goes like this:-
    * To view the PRU Control and General Purpose Registers for debugging:<br>
      `sudo cat regs`
 
-Hence, a lot of time is lost in doing these tasks, especially when working with multiple firmwares.<br>
-While debugging, often it is required to run multiple steps rather than only a single_step. This can be done easily by using the API and a simple for loop. 
+Hence, a lot of time is lost in doing these tasks, especially when working with multiple firmware.<br>
+Sometimes, there is a need for the user space program to send commands to PRU over RPMsg, and the next command could depend on the message sent back by the PRU. This project provides an interface to do these tasks too.<br>
+While debugging, often it is required to run multiple steps rather than only a single_step. Manually, this would mean a lot of `echo`ing into the `single_step` file.<br>
+This is why there is a need of a better interface to perform all these tasks.
+
+All the above tasks are performed by `prussd.py`, which runs as a daemon service on the Linux system.<br>
+The `cpp-bindings` interacts with the daemon service and provides an interface to the user to perform those tasks.
 
 ### Need of a daemon service  
 The users have to deal with root permissions all the time if they want to perform operations on the sysfs files. Using a daemon service ([prussd.py](https://github.com/pratimugale/PRUSS-Bindings/tree/master/prussd)) helps get around this issue and facilitates the read/write through simple functions.<br>
@@ -100,8 +105,9 @@ The following UML diagram describes `pruss.cpp` in `cpp-bindings`, which is fina
 ![cpp-bindings-uml](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/cpp-bindings-uml.jpg)<br>
 An example of how the API can be used to accurately control stepper motors:<br>
 Code: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control)
+<!---
 ![https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/stepper_driver-uml.jpg)
-
+-->
 ## Installing and Using the API
 
 There are two ways for installation:-
@@ -142,13 +148,11 @@ int main()
 
 }
 ```
-Running this program by:
+Run this program by:
 ```
 g++ userspace.cpp /path/to/cpp-bindings/pruss.cpp -o userspace.o
 ./userspace.o
 ```
-
-Explain line by line what happens during execution.
 
 <!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
 
@@ -176,7 +180,6 @@ Explain line by line what happens during execution.
   4. load() not working.
 
 ## Development and Future Plan
-To develop, knowledge of prussd.py is needed.
 
 ## Conclusion and Acknowledgement
 <!---
