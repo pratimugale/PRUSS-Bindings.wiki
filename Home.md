@@ -111,8 +111,8 @@ Code: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmwa
 ## Installing and Using the API
 
 There are two ways for installation:-
-1. Download the packaged .deb file from [here](https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb "pruapi_0.9-1_armhf.deb").<br>
-   Run `dpkg -i pruapi_0.9-1_armhf.deb`
+1. Download the packaged .deb file from [releases](https://github.com/pratimugale/PRUSS-Bindings/releases).<br>
+   Run `dpkg -i pruapi_1.0-1_armhf.deb`
 2. 1. Clone this repository: <br>
       `git clone https://github.com/pratimugale/PRUSS-Bindings`
    2. Run the install script<br>
@@ -149,11 +149,16 @@ int main()
 
 }
 ```
-Run this program by:
+If installation is done from the debian package, compile using:
+```
+g++ userspace.cpp -L/usr/lib -lpruss
+```
+If installed from source, run this program by:
 ```
 g++ userspace.cpp /path/to/cpp-bindings/pruss.cpp -o userspace.o
 ./userspace.o
 ```
+
 The above program performs the following tasks in sequence:
 * Probes the `pru_rproc` driver for exposing the sysfs files provided by remoteproc.
 * Sets the channel number for the PRU object for RPMsg communication.
