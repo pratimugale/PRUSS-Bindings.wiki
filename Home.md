@@ -71,7 +71,7 @@ Although the PRUs are extremely useful for offloading deterministic tasks, using
 The process for working with the PRUs goes like this:-
 1. Write the PRU firmware, compile it using `clpru` and `lnkpru`.
 2. Copy the output elf object file to `/lib/firmware/`
-3. Copy the name of this output object file to `/sys/class/remoteproc/remoteproc1/firmware` so that the RemoteProc driver knows which firmware file to load from /lib/modules when the PRU is started.
+3. Copy the name of this output object file to `/sys/class/remoteproc/remoteproc1/firmware` so that the RemoteProc driver knows which firmware file to load from `/lib/firmware` when the PRU is started.
 4. Start the PRU:
    * `sudo modprobe pru_rproc` (only if the module is not already loaded, in current versions, this module is automatically loaded after rebooting)
    * `cd /sys/class/remoteproc/remoteproc{N}/`
