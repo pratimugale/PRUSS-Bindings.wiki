@@ -17,8 +17,8 @@ Final Video: TBA<br>
 * [About the project and how it simplifies things](https://github.com/pratimugale/PRUSS-Bindings/wiki#about-the-project-and-how-it-simplifies-things)
 * [Installation and Using the API](https://github.com/pratimugale/PRUSS-Bindings/wiki#installing-and-using-the-api)
 * [Work Summary](https://github.com/pratimugale/PRUSS-Bindings/wiki#work-summary)
-* [Development and Future Plan](https://github.com/pratimugale/PRUSS-Bindings/wiki#development-and-future-plan)
-* [Conclusion and Acknowledgement](https://github.com/pratimugale/PRUSS-Bindings/wiki#conclusion-and-acknowledgement)
+* [Conclusion](https://github.com/pratimugale/PRUSS-Bindings/wiki#conclusion)
+* [Known Issues](https://github.com/pratimugale/PRUSS-Bindings/wiki#known-issues)
 * [Additional Details](https://github.com/pratimugale/PRUSS-Bindings/wiki#additional-details)
 
 <!--- <a href="https://www.youtube.com/watch?v=3Z2PxDIoCpE
@@ -203,6 +203,10 @@ I think that main goals that were behind this project have been met, but there a
 I will continue to support this project in the future, take care of any bugs and issues and will continue implementing additional features whenever required.
 
 It has been an amazing experience working with BeagleBoard.org and I would like to thank all mentors and org admins for the continued support, specially my mentors Abhishek_ and ZeekHuge.
+
+## Known Issues
+There is a kernel oops NULL pointer dereference error that shows up which is described here: [https://groups.google.com/d/msg/beagleboard-gsoc/711XmP7jFMc/sE0PvoScAwAJ](https://groups.google.com/d/msg/beagleboard-gsoc/711XmP7jFMc/sE0PvoScAwAJ)<br>
+I am currently working on this and will rectify it as soon as possible.
 
 ## Additional Details
 * Project Proposal: [https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale](https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale)
