@@ -71,18 +71,19 @@ Although the PRUs are extremely useful for offloading deterministic tasks, using
 The process for working with the PRUs goes like this:-
 1. Write the PRU firmware, compile it using `clpru` and `lnkpru`.
 2. Copy the output elf object file to `/lib/firmware/`
-3. Start the PRU:
+3. Copy the name of this output object file to `/sys/class/remoteproc/remoteproc1/firmware` so that the RemoteProc driver knows which firmware file to load from /lib/modules when the PRU is started.
+4. Start the PRU:
    * `sudo modprobe pru_rproc` (only if the module is not already loaded, in current versions, this module is automatically loaded after rebooting)
    * `cd /sys/class/remoteproc/remoteproc{N}/`
      * Write the name of the elf object file in `/lib/firmware` to `./firmware`
      * Start the PRU execution of the firmware by `echo start | sudo tee state`
      * Stop the PRU execution by `echo stop | sudo tee state`
-4. If RPMsg is being used, sending/receiving messages to/from PRU takes place like this:
+5. If RPMsg is being used, sending/receiving messages to/from PRU takes place like this:
    * `cd /dev/`
    * `echo {message} | sudo tee rpmsg_pru{N}`.<br>
    It becomes inconvenient if the data to be sent and received from the PRU in raw/binary form. 
    Also if the program depends on these messages, we further have to deal with root permissions. 
-5. To run the PRU in single step mode, 
+6. To run the PRU in single step mode, 
    * There is again a need to change the working directory to `/sys/kernel/debug/remoteproc/remoteproc{N}`  
    * `echo 1 | sudo tee single_step`
    * To view the PRU Control and General Purpose Registers for debugging:<br>
@@ -153,7 +154,8 @@ If installation is done from the debian package, compile using:
 ```
 g++ userspace.cpp -L/usr/lib -lpruss
 ```
-If installed from source, run this program by:
+
+If installed from source, the processor directive must be `#include "path/to/cpp-bindings/pruss.h"`. Run this program by:
 ```
 g++ userspace.cpp /path/to/cpp-bindings/pruss.cpp -o userspace.o
 ./userspace.o
@@ -190,19 +192,17 @@ The above program performs the following tasks in sequence:
 * Resolved and removed small bugs previously present in the project. 
   For example: 
   1. pruss.cpp had buffer length of 1kB when the function showRegs() required more data to be transferred through /tmp/prussd.sock
-  2. state wasn't required.
-  3. added single_step function.
-  4. load() not working.
+  2. load() function that loads firmware into the PRUS wasn't working. (**CHANGE - TODO**)
+  3. state wasn't required.
+  4.added single_step function.
 
-## Development and Future Plan
 
-## Conclusion and Acknowledgement
-<!---
-The project was indeed challenging for me and gave me a great opportunity to learn about the BeagleBoard platform and it's intricacies. I also had a chance to better understand various parts of Linux kernel.
+## Conclusion 
+I think that main goals that were behind this project have been met, but there are still some features that can be added. The debugger utility 'prudebug' is yet to be integrated, but a general purpose debugging program is demonstrated in [example6](https://github.com/pratimugale/PRUSS-Bindings/blob/master/examples/firmware_examples/example6-memory-debug/mem_debug.c).
 
-I think that main goals that were behind this project were met, but there are still areas for improvement. I think that user API could have richer functionality, and better examples could be provided for the project.
+I will continue to support this project in the future, take care of any bugs and issues and will continue implementing additional features whenever required.
 
-I will continue to support this project in the future, take care of any bugs and issues and will continue implementing additional features if required.-->
+It has been an amazing experience working with BeagleBoard.org and I would like to thank all mentors and org admins for the continued support, specially my mentors Abhishek_ and ZeekHuge.
 
 ## Additional Details
 * Project Proposal: [https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale](https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale)
