@@ -10,6 +10,7 @@ Mentors: Kumar Abhishek, Zubeen Tolani(ZeekHuge), Patryk Mężydło.<br>
 GSoC Project Page: [https://summerofcode.withgoogle.com/projects/#5163407328673792](https://summerofcode.withgoogle.com/projects/#5163407328673792)<br>
 Introduction Video explaining about the project: [https://www.youtube.com/watch?v=3Z2PxDIoCpE](https://www.youtube.com/watch?v=3Z2PxDIoCpE)<br>
 Final Video: TBA<br>
+The work I have done/changes I have made to the code are covered in the [pull requests](https://github.com/pratimugale/PRUSS-Bindings/pulls?q=is%3Apr+is%3Aclosed)
 
 ## Table of Contents
 * [Brief overview of PRU-ICSS](https://github.com/pratimugale/PRUSS-Bindings/wiki#brief-overview-of-pru-icss)
@@ -174,6 +175,7 @@ The above program performs the following tasks in sequence:
 <!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
 
 ## Work Summary
+The work I have done/changes I have made to the code are covered in the [pull requests](https://github.com/pratimugale/PRUSS-Bindings/pulls?q=is%3Apr+is%3Aclosed).
 * Added mem_read(), mem_write() functions in prussd.py and made them available in cpp-bindings. These functions directly write to the PRU S/DRAM using `/dev/mem`
 * Wrote language bindings for C. 
 * Wrote sendMsg_raw() and sendMsg_string() functions to send data to the PRU through RPMsg device file in binary form as well as string format. Sending data in raw form makes it easier for the data to be reconstructed on the PRU side. Also numerical data transfers faster and more compactly in a raw binary format than as text characters.
@@ -188,7 +190,7 @@ The above program performs the following tasks in sequence:
   * ***example8***: To demonstrate how to link together multiple .asm files and call them from the C-program. Control is passed back to the C-program by using **R3.w2**
   * ***example9***: Expanding example4 to 2, 4, and 8-channels. As the number of channels increase, the maximum frequency of the waveform is decreased.
 * Implemented a `pruss_api` loadable kernel module that creates character device files of the form `pruss_api_pruN` specific for using with this project: [https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c](https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c)
-* Created a .deb package for easy installation of the software using dpkg. The download link is [here](https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb "pruapi_0.9-1_armhf.deb").
+* Created a .deb package for easy installation of the software using dpkg. The download link is in [releases](https://github.com/pratimugale/PRUSS-Bindings/releases).
 * Resolved and removed small bugs previously present in the project. 
   For example: 
   1. pruss.cpp had buffer length of 1kB when the function showRegs() required more data to be transferred through /tmp/prussd.sock
