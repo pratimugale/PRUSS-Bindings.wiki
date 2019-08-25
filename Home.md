@@ -175,27 +175,29 @@ The above program performs the following tasks in sequence:
 <!--- <a href="https://github.com/pratimugale/pratimugale.github.io/raw/master/assets/pruapi_0.9-1_armhf.deb" target="_blank">Download</a> -->
 
 ## Work Summary
-The work I have done/changes I have made to the code are covered in the [pull requests](https://github.com/pratimugale/PRUSS-Bindings/pulls?q=is%3Apr+is%3Aclosed).
+The following work I have done/changes I have made to the code are covered in the [pull requests](https://github.com/pratimugale/PRUSS-Bindings/pulls?q=is%3Apr+is%3Aclosed).
 * Added mem_read(), mem_write() functions in prussd.py and made them available in cpp-bindings. These functions directly write to the PRU S/DRAM using `/dev/mem`
-* Wrote language bindings for C. 
 * Wrote sendMsg_raw() and sendMsg_string() functions to send data to the PRU through RPMsg device file in binary form as well as string format. Sending data in raw form makes it easier for the data to be reconstructed on the PRU side. Also numerical data transfers faster and more compactly in a raw binary format than as text characters.
-* Created various firmware examples to demonstrate the use of the API, for anyone to catch up with the project easily:
-  * ***example1***: A simple GPIO toggling/blinky example. 
-  * ***example2***: RPMsg Communication - simplest RPMsg firmware for testing.
-  * ***example3***: A PWM generator maximum frequency of almost 1MHz.
-  * ***example4***: Generating a single channel analog waveform on P9_31 GPIO using PWM at its root.
-  * ***example5***: 4-channel PWM written in assembly based on the example given in PRU Cookbook. [Link to Code](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example5-multichannel-pwm)
-  * ***example6***: A debugging program to read/write to PRU SRAM/DRAM using /dev/mem; and to demonstrate the showRegs() function which displays all the current values of the PRU Control Registers and PRU General Purpose Registers(only if the PRU is not running). [Link to Code](https://github.com/pratimugale/PRUSS-Bindings/blob/master/examples/firmware_examples/example6-memory-debug/mem_debug.c)
-  * ***example7***: A library to accurately control stepper motors which are driven by the PRU using PRU0 to PRU1 interrupts and RPMsg. [Link to Code](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control)
-  * ***example8***: To demonstrate how to link together multiple .asm files and call them from the C-program. Control is passed back to the C-program by using **R3.w2**
-  * ***example9***: Expanding Waveform Generation to 2, 4, and 8-channels. As the number of channels increase, the maximum frequency of the waveform is decreased.
-* Implemented a `pruss_api` loadable kernel module that creates character device files of the form `pruss_api_pruN` specific for using with this project: [https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c](https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c)
+* Wrote language bindings for C. 
+* Created various firmware examples to demonstrate the use of the API, which demonstrate the benefit of using the API:
+  * ***example1***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example1-usr3-blinky): A simple GPIO toggling/blinky example. 
+  * ***example2***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example2-rpmsg-pru1): RPMsg Communication - Demonstrate writing of RPMsg firmware by sending messages back and forth.
+  * ***example3***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example3-pwm/pwm-assembly): A PWM generator maximum frequency of almost 1MHz.
+  * ***example4***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example4-analog-wave-gen): Generating a single channel analog waveform on P9_31 GPIO using PWM at its root.
+  * ***example5***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example5-multichannel-pwm): 4-channel PWM written in assembly based on the example given in PRU Cookbook. 
+  * ***example6***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/blob/master/examples/firmware_examples/example6-memory-debug/mem_debug.c): A debugging program to read/write to PRU SRAM/DRAM using /dev/mem; and to demonstrate the showRegs() function which displays all the current values of the PRU Control Registers and PRU General Purpose Registers(only if the PRU is not running).
+  * ***example7***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control): A library to accurately control stepper motors which are driven by the PRU using PRU0 to PRU1 interrupts and RPMsg.
+  * ***example8***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example8-multiple-assembly-calls): To demonstrate how to link together multiple .asm files and call them from the C-program. Control is passed back to the C-program by using **R3.w2**
+  * ***example9***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example9-multichannel-waveform-gen): Expanding Waveform Generation to 2, 4, and 8-channels. As the number of channels increase, the maximum frequency of the waveform is decreased.
+* Implemented a `pruss_api` loadable kernel module that creates character device files of the form `pruss_api_pruN` specific for using with this project (derived from rpmsg_pru): [https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c](https://github.com/pratimugale/PRUSS-Bindings/blob/master/drivers/pruss_api.c)
 * Created a .deb package for easy installation of the software using dpkg. The download link is in [releases](https://github.com/pratimugale/PRUSS-Bindings/releases).
 * Resolved and removed small bugs previously present in the project. 
   For example: 
   1. pruss.cpp had buffer length of 1kB when the function showRegs() required more data to be transferred through /tmp/prussd.sock
-  2. load_firmware() function that loads firmware into the PRUS wasn't working because.
+  2. load_firmware() function that loads firmware into the PRUs went inside an unwanted 'if' block if firmware path didn't begin with /lib/firmware.
 * Tried debugging the kernel oops issue mentioned below, I have added a temporary solution but it is not exactly a fix: https://github.com/pratimugale/PRUSS-Bindings/commit/bc4ba9070c68a3c3d686c8d28a3f07b83f656d99
+
+Currently we are in the process of upstreaming the code into the package distribution system.
   
 ## Conclusion 
 I think that main goals that were behind this project have been met, but there are still some features that can be added. The debugger utility 'prudebug' is yet to be integrated, but a general purpose debugging program is demonstrated in [example6](https://github.com/pratimugale/PRUSS-Bindings/blob/master/examples/firmware_examples/example6-memory-debug/mem_debug.c).
