@@ -103,7 +103,7 @@ The users have to deal with root permissions all the time if they want to perfor
 The `prussd.py` and `cpp-bindings` interact with each other by using socket communication over `/tmp/prussd.sock`.<br>
 High level scripting languages like python can use the daemon service by calling the cpp-bindings' functions using SWIG. The SWIG interface files are provided here: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/swig](https://github.com/pratimugale/PRUSS-Bindings/tree/master/swig)
 
-The following UML diagram describes `pruss.cpp` in `cpp-bindings`, which is finally what the user uses.
+The following UML diagram describes `pruss.cpp` in `cpp-bindings`, which is finally the interface provided to the user.
 ![cpp-bindings-uml](https://github.com/pratimugale/pratimugale.github.io/blob/master/_posts/cpp-bindings-uml.jpg)<br>
 An example of how the API can be used to accurately control stepper motors:<br>
 Code: [https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example7-stepper-control)
@@ -176,9 +176,10 @@ The above program performs the following tasks in sequence:
 
 ## Work Summary
 The following work I have done/changes I have made to the code are covered in the [pull requests](https://github.com/pratimugale/PRUSS-Bindings/pulls?q=is%3Apr+is%3Aclosed).
-* Added mem_read(), mem_write() functions in prussd.py and made them available in cpp-bindings. These functions directly write to the PRU S/DRAM using `/dev/mem`
-* Wrote sendMsg_raw() and sendMsg_string() functions to send data to the PRU through RPMsg device file in binary form as well as string format. Sending data in raw form makes it easier for the data to be reconstructed on the PRU side. Also numerical data transfers faster and more compactly in a raw binary format than as text characters.
-* Wrote language bindings for C. 
+* Wrote mem_read(), mem_write() functions that perform read/write 1-byte integer values to the PRU SRAM/DRAM0/DRAM1 using `/dev/mem`.
+These are helpful for debugging purposes as demonstrated in ***example6***.
+* Wrote sendMsg_raw() and sendMsg_string() functions to send data to the PRU through RPMsg device file in raw form as well as string format. Sending data in raw form makes it easier for the data to be reconstructed on the PRU side. 
+* Wrote language bindings for C
 * Created various firmware examples to demonstrate the use of the API, which demonstrate the benefit of using the API:
   * ***example1***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example1-usr3-blinky): A simple GPIO toggling/blinky example. 
   * ***example2***: [[Code]](https://github.com/pratimugale/PRUSS-Bindings/tree/master/examples/firmware_examples/example2-rpmsg-pru1): RPMsg Communication - Demonstrate writing of RPMsg firmware by sending messages back and forth.
