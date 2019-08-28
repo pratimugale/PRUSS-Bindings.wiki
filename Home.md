@@ -70,13 +70,12 @@ Inline assembly code can be used while running the C firmware. Otherwise, a whol
 Although the PRUs are extremely useful for offloading deterministic tasks, using these processors has quite a learning curve and is a long process.
 
 The process for working with the PRUs goes like this:-
-1. Write the PRU firmware, compile it using `clpru` and `lnkpru`.
+1. Write the PRU firmware, compile and link it using `clpru` and `lnkpru`.
 2. Copy the output elf object file to `/lib/firmware/`
 3. Copy the name of this output object file to `/sys/class/remoteproc/remoteproc1/firmware` so that the RemoteProc driver knows which firmware file to load from `/lib/firmware` when the PRU is started.
 4. Start the PRU:
    * `sudo modprobe pru_rproc` (only if the module is not already loaded, in current versions, this module is automatically loaded after rebooting)
    * `cd /sys/class/remoteproc/remoteproc{N}/`
-     * Write the name of the elf object file in `/lib/firmware` to `./firmware`
      * Start the PRU execution of the firmware by `echo start | sudo tee state`
      * Stop the PRU execution by `echo stop | sudo tee state`
 5. If RPMsg is being used, sending/receiving messages to/from PRU takes place like this:
