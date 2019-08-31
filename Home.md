@@ -195,7 +195,7 @@ These are helpful for debugging purposes as demonstrated in ***example6***.
   For example: 
   1. pruss.cpp had buffer length of 1kB when the function showRegs() required more data to be transferred through /tmp/prussd.sock
   2. load_firmware() function that loads firmware into the PRUs went inside an unwanted 'if' block if firmware path didn't begin with /lib/firmware.
-* Tried debugging the kernel oops issue mentioned below, I have added a temporary solution but it is not exactly a fix: https://github.com/pratimugale/PRUSS-Bindings/commit/bc4ba9070c68a3c3d686c8d28a3f07b83f656d99
+* Made a solution in user-space for a kernel oops issue mentioned in the mailing list: https://github.com/pratimugale/PRUSS-Bindings/commit/bc4ba9070c68a3c3d686c8d28a3f07b83f656d99
 
 Currently we are in the process of upstreaming the code into the package distribution system.
   
@@ -208,7 +208,7 @@ It has been an amazing experience working with BeagleBoard.org and I would like 
 
 ## Known Issues
 There is a kernel oops NULL pointer dereference error that shows up which is described here: [https://groups.google.com/d/msg/beagleboard-gsoc/711XmP7jFMc/sE0PvoScAwAJ](https://groups.google.com/d/msg/beagleboard-gsoc/711XmP7jFMc/sE0PvoScAwAJ)<br>
-I am currently working on this and will rectify it as soon as possible.
+Update: The problem is solved in user-space by waiting until the rpmsg device file appears in the /dev directory.
 
 ## Additional Details
 * Project Proposal: [https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale](https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale)
