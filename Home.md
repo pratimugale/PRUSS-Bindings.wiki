@@ -8,6 +8,7 @@
 - [ ] Implement a better message passing mechanism (Single function for messages of different datatypes, something like OpenMPI)
 - [ ] Add DMA Support - Using /dev/mem is a very bad way of accessing the PRU's Data Memory, try and make updates to the PRU DMA project's driver
 - [ ] Port/Add examples using the pru-gcc/gnu-pru
+- [ ] Make a permanent fix in the rpmsg driver that leads to the kernel oops issue referenced in http://pratimugale.me/gsoc/2019/07/30/KernelOOPS.html
 
 This is a Google Summer of Code 2019 project under [BeagleBoard.org](https://summerofcode.withgoogle.com/organizations/6043674239041536/) aimed at providing:
 1. An API for different programming languages to load/unload firmware, start/stop the PRUs and communicate with them from the Linux User Space using the RemoteProc, RPMsg drivers.
