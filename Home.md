@@ -1,4 +1,14 @@
 # PRU User Space API
+
+## ToDo (as of 24 May 2020)
+- [ ] Update to support the new `BeagleBoard.org Debian Buster IoT Image 2020-04-06` - Some changes in pruss_api driver and packaging required.
+- [ ] Document the process for how the Debian Packaging was done.
+- [ ] Complete and update the ''node-bindings''
+- [ ] Are remoteproc/rpmsg sysfs filenames changed? - Check
+- [ ] Implement a better message passing mechanism (Single function for messages of different datatypes, something like OpenMPI)
+- [ ] Add DMA Support - Using /dev/mem is a very bad way of accessing the PRU's Data Memory, try and make updates to the PRU DMA project's driver
+- [ ] Port/Add examples using the pru-gcc/gnu-pru
+
 This is a Google Summer of Code 2019 project under [BeagleBoard.org](https://summerofcode.withgoogle.com/organizations/6043674239041536/) aimed at providing:
 1. An API for different programming languages to load/unload firmware, start/stop the PRUs and communicate with them from the Linux User Space using the RemoteProc, RPMsg drivers.
 2. Sample PRU firmware and User Space software to demonstrate the use of the project.
