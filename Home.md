@@ -1,14 +1,6 @@
 # PRU User Space API
 
-## ToDo (as of 24 May 2020)
-- [ ] Update to support the new `BeagleBoard.org Debian Buster IoT Image 2020-04-06` - Some changes in pruss_api driver and packaging required.
-- [ ] Document the process for how the Debian Packaging was done.
-- [ ] Complete and update the ''node-bindings''
-- [ ] Are remoteproc/rpmsg sysfs filenames changed? - Check
-- [ ] Implement a better message passing mechanism (Single function for messages of different datatypes, something like OpenMPI)
-- [ ] Add DMA Support - Using /dev/mem is a very bad way of accessing the PRU's Data Memory, try and make updates to the PRU DMA project's driver
-- [ ] Port/Add examples using the pru-gcc/gnu-pru
-- [ ] Make a permanent fix in the rpmsg driver that leads to the kernel oops issue referenced in http://pratimugale.me/gsoc/2019/07/30/KernelOOPS.html
+## Updated for Debian Buster IoT Image 2020-04-06 https://github.com/pratimugale/PRUSS-Bindings/releases/tag/v1.0.2
 
 This is a Google Summer of Code 2019 project under [BeagleBoard.org](https://summerofcode.withgoogle.com/organizations/6043674239041536/) aimed at providing:
 1. An API for different programming languages to load/unload firmware, start/stop the PRUs and communicate with them from the Linux User Space using the RemoteProc, RPMsg drivers.
@@ -220,6 +212,18 @@ It has been an amazing experience working with BeagleBoard.org and I would like 
 ## Known Issues
 There is a kernel oops NULL pointer dereference error that shows up which is described here: [https://groups.google.com/d/msg/beagleboard-gsoc/711XmP7jFMc/sE0PvoScAwAJ](https://groups.google.com/d/msg/beagleboard-gsoc/711XmP7jFMc/sE0PvoScAwAJ)<br>
 Update: The problem is solved in user-space by waiting until the rpmsg device file appears in the /dev directory.
+
+## ToDo (as of 24 May 2020)
+- [x] Update to support the new `BeagleBoard.org Debian Buster IoT Image 2020-04-06` - Some changes in pruss_api driver and packaging required.
+- [ ] Document the process for how the Debian Packaging was done.
+- [ ] Complete and update the ''node-bindings''
+- [ ] Are remoteproc/rpmsg sysfs filenames changed? - Check
+- [ ] Implement a better message passing mechanism (Single function for messages of different datatypes, something like OpenMPI)
+- [ ] Add DMA Support - Using /dev/mem is a very bad way of accessing the PRU's Data Memory, try and make updates to the PRU DMA project's driver
+- [ ] Port/Add examples using the pru-gcc/gnu-pru
+- [ ] Make a permanent fix in the rpmsg driver that leads to the kernel oops issue referenced in http://pratimugale.me/gsoc/2019/07/30/KernelOOPS.html
+- [ ] Support for AI, X15
+
 
 ## Additional Details
 * Project Proposal: [https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale](https://elinux.org/BeagleBoard/GSoC/2019Proposal/PRUUserSpaceAPI-PratimUgale)
