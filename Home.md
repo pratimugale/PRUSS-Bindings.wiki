@@ -1,6 +1,6 @@
 # PRU User Space API
 
-## Updated for Debian Buster IoT Image 2020-04-06 https://github.com/pratimugale/PRUSS-Bindings/releases/tag/v1.0.2
+### Get the [Code](https://github.com/pratimugale/PRUSS-Bindings)
 
 This is a Google Summer of Code 2019 project under [BeagleBoard.org](https://summerofcode.withgoogle.com/organizations/6043674239041536/) aimed at providing:
 1. An API for different programming languages to load/unload firmware, start/stop the PRUs and communicate with them from the Linux User Space using the RemoteProc, RPMsg drivers.
@@ -12,7 +12,7 @@ Code: [https://www.github.com/pratimugale/PRUSS-Bindings](https://www.github.com
 Mentors: Kumar Abhishek, Zubeen Tolani(ZeekHuge), Patryk Mężydło.<br>
 GSoC Project Page: [https://summerofcode.withgoogle.com/projects/#5163407328673792](https://summerofcode.withgoogle.com/projects/#5163407328673792)<br>
 Introduction Video explaining about the project: [https://www.youtube.com/watch?v=3Z2PxDIoCpE](https://www.youtube.com/watch?v=3Z2PxDIoCpE)<br>
-Final Video: TBA<br>
+Final Video: https://www.youtube.com/watch?v=9G-IIQX89J4<br>
 The work I have done/changes I have made to the code are covered in the [pull requests](https://github.com/pratimugale/PRUSS-Bindings/pulls?q=is%3Apr+is%3Aclosed)
 
 ## Table of Contents
